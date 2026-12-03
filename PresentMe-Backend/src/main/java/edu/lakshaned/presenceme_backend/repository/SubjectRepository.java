@@ -40,4 +40,9 @@ public interface SubjectRepository extends JpaRepository<Subject, String> {
             @Param("semesterNo") Short semesterNo,
             @Param("degreeCode") String degreeCode
     );
+
+    boolean existsBySubjectCodeAndLecturerCode(
+            String subjectCode,
+            String lecturerCode
+    );
 }

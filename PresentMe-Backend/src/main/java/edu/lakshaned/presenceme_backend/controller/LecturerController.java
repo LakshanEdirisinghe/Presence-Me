@@ -6,6 +6,10 @@ import edu.lakshaned.presenceme_backend.repository.LecturerRepository;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import edu.lakshaned.presenceme_backend.dto.CreateQrRequest;
+import edu.lakshaned.presenceme_backend.dto.CreateQrResponse;
+import edu.lakshaned.presenceme_backend.service.AttendanceSessionService;
+import jakarta.validation.Valid;
 
 import java.util.List;
 import edu.lakshaned.presenceme_backend.repository.DegreeRepository;
@@ -17,6 +21,8 @@ import edu.lakshaned.presenceme_backend.repository.BatchRepository;
 @RestController
 @RequestMapping("/api/lecturers")
 public class LecturerController {
+
+    private final AttendanceSessionService attendanceSessionService;
     private final DegreeRepository degreeRepository;
     private final LecturerRepository lecturerRepository;
 
@@ -27,12 +33,14 @@ public class LecturerController {
             LecturerRepository lecturerRepository,
             BatchRepository batchRepository,
             SubjectRepository subjectRepository,
-            DegreeRepository degreeRepository
+            DegreeRepository degreeRepository,
+            AttendanceSessionService attendanceSessionService
     ) {
         this.lecturerRepository = lecturerRepository;
         this.batchRepository = batchRepository;
         this.subjectRepository = subjectRepository;
         this.degreeRepository = degreeRepository;
+        this.attendanceSessionService = attendanceSessionService;
     }
 
     @GetMapping("/me")
@@ -126,6 +134,21 @@ public class LecturerController {
                         degreeCode
                 )
         );
+    }
+
+    @PostMapping("/me/qr-sessions")
+    public ResponseEntity<CreateQrResponse> createQrSession(
+            @Valid @RequestBody CreateQrRequest request,
+            Authentication authentication
+    ) {
+
+        CreateQrResponse response =
+                attendanceSessionService.createSession(
+                        authentication.getName(),
+                        request
+                );
+
+        return ResponseEntity.ok(response);
     }
 
 }
