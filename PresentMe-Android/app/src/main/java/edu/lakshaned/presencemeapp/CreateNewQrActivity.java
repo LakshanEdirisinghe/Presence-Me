@@ -24,6 +24,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import android.widget.ImageView;
+import android.graphics.Bitmap;
 
 public class CreateNewQrActivity extends AppCompatActivity {
 
@@ -37,7 +39,7 @@ public class CreateNewQrActivity extends AppCompatActivity {
             Executors.newSingleThreadExecutor();
 
     private static final String BASE_URL =
-            "http://192.168.1.2:8080";
+            "http://192.168.1.3:8080";
 
     private String lecturerCode;
 
@@ -94,12 +96,18 @@ public class CreateNewQrActivity extends AppCompatActivity {
         btnStartTime = findViewById(R.id.btnStartTime);
         btnEndTime = findViewById(R.id.btnEndTime);
         btnQrExpiry = findViewById(R.id.btnQrExpiry);
+        Button btnGenerateQR = findViewById(R.id.btnGenerateQR);
+        ImageView ivQrCode = findViewById(R.id.ivQrCode);
 
         btnStartTime.setOnClickListener(v -> showTimePicker(btnStartTime, 1));
 
         btnEndTime.setOnClickListener(v -> showTimePicker(btnEndTime, 2));
 
         btnQrExpiry.setOnClickListener(v -> showTimePicker(btnQrExpiry, 3));
+
+        btnGenerateQR.setOnClickListener(v -> {
+            Toast.makeText(this, "Generate QR clicked", Toast.LENGTH_SHORT).show();
+        });
 
     }
     private void getLecturerCode(String userId) {

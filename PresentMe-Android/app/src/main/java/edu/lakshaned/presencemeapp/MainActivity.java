@@ -31,7 +31,7 @@ public class MainActivity extends AppCompatActivity {
             Executors.newSingleThreadExecutor();
 
     private static final String BASE_URL =
-            "http://192.168.1.2:8080";
+            "http://192.168.1.3:8080";
 
 
     private TextInputEditText etEmail, etPassword;
