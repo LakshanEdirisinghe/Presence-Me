@@ -14,10 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
+import jakarta.persistence.EntityManager;
 
 @Service
 public class AttendanceSessionService {
-
+    private final EntityManager entityManager;
     private final AttendanceSessionRepository sessionRepository;
     private final LecturerRepository lecturerRepository;
     private final SubjectRepository subjectRepository;
@@ -27,11 +28,13 @@ public class AttendanceSessionService {
     public AttendanceSessionService(
             AttendanceSessionRepository sessionRepository,
             LecturerRepository lecturerRepository,
-            SubjectRepository subjectRepository
+            SubjectRepository subjectRepository,
+            EntityManager entityManager
     ) {
         this.sessionRepository = sessionRepository;
         this.lecturerRepository = lecturerRepository;
         this.subjectRepository = subjectRepository;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -100,8 +103,9 @@ public class AttendanceSessionService {
         );
 
         // 7. Save session
-        AttendanceSession savedSession =
-                sessionRepository.saveAndFlush(session);
+        AttendanceSession savedSession = sessionRepository.saveAndFlush(session);
+
+        entityManager.refresh(savedSession);
 
         // 8. Return response
         return new CreateQrResponse(
