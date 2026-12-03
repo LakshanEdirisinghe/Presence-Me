@@ -8,6 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import edu.lakshaned.presenceme_backend.repository.DegreeRepository;
 import edu.lakshaned.presenceme_backend.repository.SubjectRepository;
 
 import edu.lakshaned.presenceme_backend.entity.Batch;
@@ -16,7 +17,7 @@ import edu.lakshaned.presenceme_backend.repository.BatchRepository;
 @RestController
 @RequestMapping("/api/lecturers")
 public class LecturerController {
-
+    private final DegreeRepository degreeRepository;
     private final LecturerRepository lecturerRepository;
 
     private final SubjectRepository subjectRepository;
@@ -25,11 +26,13 @@ public class LecturerController {
     public LecturerController(
             LecturerRepository lecturerRepository,
             BatchRepository batchRepository,
-            SubjectRepository subjectRepository
+            SubjectRepository subjectRepository,
+            DegreeRepository degreeRepository
     ) {
         this.lecturerRepository = lecturerRepository;
         this.batchRepository = batchRepository;
         this.subjectRepository = subjectRepository;
+        this.degreeRepository = degreeRepository;
     }
 
     @GetMapping("/me")
@@ -85,6 +88,21 @@ public class LecturerController {
                 );
 
         return ResponseEntity.ok(semesters);
+    }
+
+    @GetMapping("/me/degrees")
+    public ResponseEntity<?> getDegrees(Authentication authentication) {
+
+        String userId = authentication.getName();
+
+        Lecturer lecturer = lecturerRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Lecturer not found"));
+
+        return ResponseEntity.ok(
+                degreeRepository.findDegreesByLecturerCode(
+                        lecturer.getLecturerCode()
+                )
+        );
     }
 
 }
