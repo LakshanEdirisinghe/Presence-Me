@@ -105,4 +105,27 @@ public class LecturerController {
         );
     }
 
+    @GetMapping("/me/subjects")
+    public ResponseEntity<?> getSubjects(
+            @RequestParam String academicYear,
+            @RequestParam Short semesterNo,
+            @RequestParam String degreeCode,
+            Authentication authentication
+    ) {
+
+        String userId = authentication.getName();
+
+        Lecturer lecturer = lecturerRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Lecturer not found"));
+
+        return ResponseEntity.ok(
+                subjectRepository.findSubjectsForQr(
+                        lecturer.getLecturerCode(),
+                        academicYear,
+                        semesterNo,
+                        degreeCode
+                )
+        );
+    }
+
 }
