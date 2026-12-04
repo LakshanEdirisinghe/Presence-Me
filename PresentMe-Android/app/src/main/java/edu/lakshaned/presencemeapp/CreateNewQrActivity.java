@@ -61,8 +61,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
     private static final String TAG = "CREATE_QR";
 
-    private static final String BASE_URL =
-            "http://192.168.1.3:8080";
+    private static final String BASE_URL = ApiConfig.BASE_URL;// "http://172.27.88.109:8080";
+//            "http://192.168.1.3:8080";
 
     // SPINNERS
     private Spinner spinnerBatch;

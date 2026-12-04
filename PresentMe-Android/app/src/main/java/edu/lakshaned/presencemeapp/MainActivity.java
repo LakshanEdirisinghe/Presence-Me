@@ -30,8 +30,8 @@ public class MainActivity extends AppCompatActivity {
     private final ExecutorService executorService =
             Executors.newSingleThreadExecutor();
 
-    private static final String BASE_URL =
-            "http://192.168.1.3:8080";
+    private static final String BASE_URL =ApiConfig.BASE_URL;// "http://172.27.88.109:8080";
+//            "http://192.168.1.3:8080";
 
 
     private TextInputEditText etEmail, etPassword;
