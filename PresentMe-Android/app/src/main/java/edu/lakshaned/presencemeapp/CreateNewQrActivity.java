@@ -9,6 +9,9 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
+
 import android.app.TimePickerDialog;
 import android.widget.Button;
 import android.widget.Toast;
@@ -31,6 +34,10 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
     private Button btnStartTime, btnEndTime, btnQrExpiry;
 
+    private Spinner spinnerBatch;
+    private Spinner spinnerAcademicYear;
+    private Spinner spinnerSemester;
+
     private String authToken;
     private String startTime;
     private String endTime;
@@ -51,6 +58,34 @@ public class CreateNewQrActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
 
         setContentView(R.layout.activity_create_new_qr);
+
+        spinnerBatch = findViewById(R.id.spinnerBatch);
+        spinnerAcademicYear = findViewById(R.id.spinnerAcademicYear);
+        spinnerSemester = findViewById(R.id.spinnerSemester);
+
+        loadBatches();
+        loadAcademicYears();
+
+        spinnerAcademicYear.setOnItemSelectedListener(
+                new android.widget.AdapterView.OnItemSelectedListener() {
+
+                    @Override
+                    public void onItemSelected(
+                            android.widget.AdapterView<?> parent,
+                            android.view.View view,
+                            int position,
+                            long id
+                    ) {
+                        String selectedYear = parent.getItemAtPosition(position).toString();
+                        loadSemesters(selectedYear);
+                    }
+
+                    @Override
+                    public void onNothingSelected(android.widget.AdapterView<?> parent) {
+                    }
+                }
+        );
+
 
         // Get logged-in user details
         SharedPreferences preferences =
@@ -113,6 +148,155 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
     }
 
+    private void loadSemesters(String academicYear) {
+
+        executorService.execute(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+                String encodedYear = java.net.URLEncoder.encode(
+                        academicYear, "UTF-8"
+                );
+
+                URL url = new URL(
+                        BASE_URL + "/api/lecturers/me/semesters?academicYear=" + encodedYear
+                );
+
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setRequestProperty("Authorization", "Bearer " + authToken);
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+
+                int responseCode = connection.getResponseCode();
+
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+
+                    BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(connection.getInputStream())
+                    );
+
+                    StringBuilder response = new StringBuilder();
+                    String line;
+
+                    while ((line = reader.readLine()) != null) {
+                        response.append(line);
+                    }
+
+                    reader.close();
+
+                    org.json.JSONArray semesters =
+                            new org.json.JSONArray(response.toString());
+
+                    java.util.ArrayList<String> semesterList =
+                            new java.util.ArrayList<>();
+
+                    for (int i = 0; i < semesters.length(); i++) {
+                        semesterList.add("Semester " + semesters.getInt(i));
+                    }
+
+                    runOnUiThread(() -> {
+
+                        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                                this,
+                                android.R.layout.simple_spinner_item,
+                                semesterList
+                        );
+
+                        adapter.setDropDownViewResource(
+                                android.R.layout.simple_spinner_dropdown_item
+                        );
+
+                        spinnerSemester.setAdapter(adapter);
+                    });
+
+                } else {
+                    Log.e("SEMESTER_API", "Response Code: " + responseCode);
+                }
+
+            } catch (Exception e) {
+                Log.e("SEMESTER_API", "Error: " + e.getMessage());
+
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+        });
+    }
+    private void loadAcademicYears() {
+
+        executorService.execute(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+                URL url = new URL(BASE_URL + "/api/lecturers/me/academic-years");
+
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setRequestProperty("Authorization", "Bearer " + authToken);
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+
+                int responseCode = connection.getResponseCode();
+
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+
+                    BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(connection.getInputStream())
+                    );
+
+                    StringBuilder response = new StringBuilder();
+                    String line;
+
+                    while ((line = reader.readLine()) != null) {
+                        response.append(line);
+                    }
+
+                    reader.close();
+
+                    org.json.JSONArray years =
+                            new org.json.JSONArray(response.toString());
+
+                    java.util.ArrayList<String> yearList =
+                            new java.util.ArrayList<>();
+
+                    for (int i = 0; i < years.length(); i++) {
+                        yearList.add(years.getString(i));
+                    }
+
+                    runOnUiThread(() -> {
+
+                        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                                this,
+                                android.R.layout.simple_spinner_item,
+                                yearList
+                        );
+
+                        adapter.setDropDownViewResource(
+                                android.R.layout.simple_spinner_dropdown_item
+                        );
+
+                        spinnerAcademicYear.setAdapter(adapter);
+                    });
+
+                } else {
+                    Log.e("ACADEMIC_YEAR_API", "Response Code: " + responseCode);
+                }
+
+            } catch (Exception e) {
+                Log.e("ACADEMIC_YEAR_API", "Error: " + e.getMessage());
+
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+        });
+    }
+
 
     private void getLecturerCode(String userId) {
 
@@ -121,12 +305,17 @@ public class CreateNewQrActivity extends AppCompatActivity {
         try {
 
             URL url = new URL(
-                    BASE_URL + "/api/lecturers/" + userId
+                    BASE_URL + "/api/lecturers/me"
             );
 
             connection = (HttpURLConnection) url.openConnection();
 
             connection.setRequestMethod("GET");
+            connection.setRequestMethod("GET");
+            connection.setRequestProperty(
+                    "Authorization",
+                    "Bearer " + authToken
+            );
             connection.setConnectTimeout(10000);
             connection.setReadTimeout(10000);
 
@@ -173,6 +362,77 @@ public class CreateNewQrActivity extends AppCompatActivity {
                 connection.disconnect();
             }
         }
+    }
+
+    private void loadBatches() {
+
+        executorService.execute(() -> {
+
+            HttpURLConnection connection = null;
+
+            try {
+                URL url = new URL(BASE_URL + "/api/lecturers/me/batches");
+
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                connection.setRequestProperty("Authorization", "Bearer " + authToken);
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(10000);
+
+                int responseCode = connection.getResponseCode();
+
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+
+                    BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(connection.getInputStream())
+                    );
+
+                    StringBuilder response = new StringBuilder();
+                    String line;
+
+                    while ((line = reader.readLine()) != null) {
+                        response.append(line);
+                    }
+
+                    reader.close();
+
+                    org.json.JSONArray batches = new org.json.JSONArray(response.toString());
+
+                    java.util.ArrayList<String> batchList = new java.util.ArrayList<>();
+
+                    for (int i = 0; i < batches.length(); i++) {
+                        JSONObject batch = batches.getJSONObject(i);
+                        batchList.add(batch.getString("batchId"));
+                    }
+
+                    runOnUiThread(() -> {
+
+                        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                                this,
+                                android.R.layout.simple_spinner_item,
+                                batchList
+                        );
+
+                        adapter.setDropDownViewResource(
+                                android.R.layout.simple_spinner_dropdown_item
+                        );
+
+                        spinnerBatch.setAdapter(adapter);
+                    });
+
+                } else {
+                    Log.e("BATCH_API", "Response Code: " + responseCode);
+                }
+
+            } catch (Exception e) {
+                Log.e("BATCH_API", "Error: " + e.getMessage());
+
+            } finally {
+                if (connection != null) {
+                    connection.disconnect();
+                }
+            }
+        });
     }
     private void showTimePicker(Button button, int type) {
 
