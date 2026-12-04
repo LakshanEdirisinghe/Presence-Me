@@ -40,7 +40,9 @@
             android:id="@+id/spinnerBatch"
             android:layout_width="match_parent"
             android:layout_height="52dp"
+            android:textColor="@color/black"
             android:layout_marginBottom="16dp" />
+
 
         <TextView
             android:layout_width="match_parent"
@@ -53,6 +55,7 @@
             android:id="@+id/spinnerAcademicYear"
             android:layout_width="match_parent"
             android:layout_height="52dp"
+            android:textColor="@color/black"
             android:layout_marginBottom="16dp" />
 
         <TextView
@@ -66,6 +69,7 @@
             android:id="@+id/spinnerSemester"
             android:layout_width="match_parent"
             android:layout_height="52dp"
+            android:textColor="@color/black"
             android:layout_marginBottom="16dp" />
 
         <TextView
@@ -79,6 +83,7 @@
             android:id="@+id/spinnerDegree"
             android:layout_width="match_parent"
             android:layout_height="52dp"
+            android:textColor="@color/black"
             android:layout_marginBottom="16dp" />
 
         <TextView
@@ -92,6 +97,7 @@
             android:id="@+id/spinnerSubject"
             android:layout_width="match_parent"
             android:layout_height="52dp"
+            android:textColor="@color/black"
             android:layout_marginBottom="24dp" />
 
         <TextView

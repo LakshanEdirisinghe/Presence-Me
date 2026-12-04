@@ -1,25 +1,25 @@
 package edu.lakshaned.presencemeapp;
 
 import android.app.TimePickerDialog;
+import android.content.ContentValues;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.os.Bundle;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
-import android.content.ContentValues;
 import android.net.Uri;
-import android.os.Build;
-import android.os.Environment;
-import android.provider.MediaStore;
-
-import java.io.OutputStream;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -38,45 +38,56 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
+
 import java.nio.charset.StandardCharsets;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+
 public class CreateNewQrActivity extends AppCompatActivity {
 
     private static final String TAG = "CREATE_QR";
-    private Button btnDownloadQR;
 
-    private Bitmap generatedQrBitmap;
     private static final String BASE_URL =
             "http://192.168.1.3:8080";
 
+    // SPINNERS
     private Spinner spinnerBatch;
     private Spinner spinnerAcademicYear;
     private Spinner spinnerSemester;
     private Spinner spinnerDegree;
     private Spinner spinnerSubject;
 
+    // BUTTONS
     private Button btnStartTime;
     private Button btnEndTime;
     private Button btnQrExpiry;
     private Button btnGenerateQR;
+    private Button btnDownloadQR;
 
+    // QR IMAGE
     private ImageView ivQrCode;
 
+    private Bitmap generatedQrBitmap;
+
+    // AUTHENTICATION
     private String authToken;
     private String lecturerCode;
 
+    // TIME VALUES
     private String startTime;
     private String endTime;
     private String qrExpiryTime;
@@ -84,15 +95,22 @@ public class CreateNewQrActivity extends AppCompatActivity {
     private final ExecutorService executorService =
             Executors.newSingleThreadExecutor();
 
-    private final ArrayList<BatchItem> batchList = new ArrayList<>();
-    private final ArrayList<DegreeItem> degreeList = new ArrayList<>();
-    private final ArrayList<SubjectItem> subjectList = new ArrayList<>();
+    // DATA LISTS
+    private final ArrayList<BatchItem> batchList =
+            new ArrayList<>();
+
+    private final ArrayList<DegreeItem> degreeList =
+            new ArrayList<>();
+
+    private final ArrayList<SubjectItem> subjectList =
+            new ArrayList<>();
 
     private boolean loadingSemesters = false;
 
-    // ---------------------------------------------------------
+
+    // =========================================================
     // ON CREATE
-    // ---------------------------------------------------------
+    // =========================================================
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -111,8 +129,11 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
         authToken = preferences.getString("token", null);
 
-        String userId = preferences.getString("userId", null);
-        String role = preferences.getString("role", null);
+        String userId =
+                preferences.getString("userId", null);
+
+        String role =
+                preferences.getString("role", null);
 
         if (authToken == null ||
                 userId == null ||
@@ -135,11 +156,16 @@ public class CreateNewQrActivity extends AppCompatActivity {
         btnGenerateQR.setOnClickListener(
                 v -> generateQRCodeSession()
         );
+
+        btnDownloadQR.setOnClickListener(
+                v -> downloadQRCode()
+        );
     }
 
-    // ---------------------------------------------------------
-    // INITIALIZATION
-    // ---------------------------------------------------------
+
+    // =========================================================
+    // INITIALIZE VIEWS
+    // =========================================================
 
     private void initializeViews() {
 
@@ -152,15 +178,19 @@ public class CreateNewQrActivity extends AppCompatActivity {
         btnStartTime = findViewById(R.id.btnStartTime);
         btnEndTime = findViewById(R.id.btnEndTime);
         btnQrExpiry = findViewById(R.id.btnQrExpiry);
+
         btnGenerateQR = findViewById(R.id.btnGenerateQR);
         btnDownloadQR = findViewById(R.id.btnDownloadQR);
 
         ivQrCode = findViewById(R.id.ivQrCode);
 
         btnDownloadQR.setVisibility(View.GONE);
-
-        btnDownloadQR.setOnClickListener(v -> downloadQRCode());
     }
+
+
+    // =========================================================
+    // WINDOW INSETS
+    // =========================================================
 
     private void initializeWindowInsets() {
 
@@ -189,6 +219,11 @@ public class CreateNewQrActivity extends AppCompatActivity {
         }
     }
 
+
+    // =========================================================
+    // TIME BUTTONS
+    // =========================================================
+
     private void initializeTimeButtons() {
 
         btnStartTime.setOnClickListener(
@@ -203,6 +238,11 @@ public class CreateNewQrActivity extends AppCompatActivity {
                 v -> showTimePicker(btnQrExpiry, 3)
         );
     }
+
+
+    // =========================================================
+    // SPINNER LISTENERS
+    // =========================================================
 
     private void initializeSpinnerListeners() {
 
@@ -227,10 +267,13 @@ public class CreateNewQrActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
+                    public void onNothingSelected(
+                            AdapterView<?> parent
+                    ) {
                     }
                 }
         );
+
 
         spinnerSemester.setOnItemSelectedListener(
                 new AdapterView.OnItemSelectedListener() {
@@ -242,14 +285,18 @@ public class CreateNewQrActivity extends AppCompatActivity {
                             int position,
                             long id
                     ) {
+
                         loadSubjects();
                     }
 
                     @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
+                    public void onNothingSelected(
+                            AdapterView<?> parent
+                    ) {
                     }
                 }
         );
+
 
         spinnerDegree.setOnItemSelectedListener(
                 new AdapterView.OnItemSelectedListener() {
@@ -261,15 +308,23 @@ public class CreateNewQrActivity extends AppCompatActivity {
                             int position,
                             long id
                     ) {
+
                         loadSubjects();
                     }
 
                     @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
+                    public void onNothingSelected(
+                            AdapterView<?> parent
+                    ) {
                     }
                 }
         );
     }
+
+
+    // =========================================================
+    // LOAD INITIAL DATA
+    // =========================================================
 
     private void loadInitialData() {
 
@@ -279,9 +334,13 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
             runOnUiThread(() -> {
 
-                if (lecturerCode == null || lecturerCode.isEmpty()) {
+                if (lecturerCode == null ||
+                        lecturerCode.isEmpty()) {
 
-                    showToast("Unable to load lecturer information");
+                    showToast(
+                            "Unable to load lecturer information"
+                    );
+
                     return;
                 }
 
@@ -292,11 +351,13 @@ public class CreateNewQrActivity extends AppCompatActivity {
         });
     }
 
-    // ---------------------------------------------------------
-    // COMMON API METHODS
-    // ---------------------------------------------------------
 
-    private String makeGetRequest(String endpoint) throws Exception {
+    // =========================================================
+    // COMMON GET REQUEST
+    // =========================================================
+
+    private String makeGetRequest(String endpoint)
+            throws Exception {
 
         URL url = new URL(BASE_URL + endpoint);
 
@@ -334,11 +395,18 @@ public class CreateNewQrActivity extends AppCompatActivity {
             return response;
 
         } finally {
+
             connection.disconnect();
         }
     }
 
-    private String readResponse(InputStream inputStream) throws Exception {
+
+    // =========================================================
+    // READ RESPONSE
+    // =========================================================
+
+    private String readResponse(InputStream inputStream)
+            throws Exception {
 
         if (inputStream == null) {
             return "";
@@ -356,6 +424,7 @@ public class CreateNewQrActivity extends AppCompatActivity {
         String line;
 
         while ((line = reader.readLine()) != null) {
+
             response.append(line);
         }
 
@@ -364,9 +433,10 @@ public class CreateNewQrActivity extends AppCompatActivity {
         return response.toString();
     }
 
-    // ---------------------------------------------------------
+
+    // =========================================================
     // LECTURER INFORMATION
-    // ---------------------------------------------------------
+    // =========================================================
 
     private void getLecturerCode() {
 
@@ -378,7 +448,10 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
             JSONObject json = new JSONObject(response);
 
-            lecturerCode = json.optString("lecturerCode", null);
+            lecturerCode = json.optString(
+                    "lecturerCode",
+                    null
+            );
 
             Log.d(TAG, "Lecturer Code: " + lecturerCode);
 
@@ -388,9 +461,10 @@ public class CreateNewQrActivity extends AppCompatActivity {
         }
     }
 
-    // ---------------------------------------------------------
-    // BATCHES
-    // ---------------------------------------------------------
+
+    // =========================================================
+    // LOAD BATCHES
+    // =========================================================
 
     private void loadBatches() {
 
@@ -404,18 +478,24 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                 JSONArray batches = new JSONArray(response);
 
-                ArrayList<BatchItem> items = new ArrayList<>();
-                ArrayList<String> names = new ArrayList<>();
+                ArrayList<BatchItem> items =
+                        new ArrayList<>();
+
+                ArrayList<String> names =
+                        new ArrayList<>();
 
                 for (int i = 0; i < batches.length(); i++) {
 
-                    JSONObject object = batches.getJSONObject(i);
+                    JSONObject object =
+                            batches.getJSONObject(i);
 
-                    String batchId = object.optString("batchId", "");
+                    String batchId =
+                            object.optString("batchId", "");
 
                     if (!batchId.isEmpty()) {
 
                         items.add(new BatchItem(batchId));
+
                         names.add(batchId);
                     }
                 }
@@ -425,15 +505,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
                     batchList.clear();
                     batchList.addAll(items);
 
-                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                            this,
-                            android.R.layout.simple_spinner_item,
-                            names
-                    );
-
-                    adapter.setDropDownViewResource(
-                            android.R.layout.simple_spinner_dropdown_item
-                    );
+                    ArrayAdapter<String> adapter =
+                            createSpinnerAdapter(names);
 
                     spinnerBatch.setAdapter(adapter);
                 });
@@ -447,9 +520,10 @@ public class CreateNewQrActivity extends AppCompatActivity {
         });
     }
 
-    // ---------------------------------------------------------
-    // ACADEMIC YEARS
-    // ---------------------------------------------------------
+
+    // =========================================================
+    // LOAD ACADEMIC YEARS
+    // =========================================================
 
     private void loadAcademicYears() {
 
@@ -463,23 +537,18 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                 JSONArray years = new JSONArray(response);
 
-                ArrayList<String> yearList = new ArrayList<>();
+                ArrayList<String> yearList =
+                        new ArrayList<>();
 
                 for (int i = 0; i < years.length(); i++) {
+
                     yearList.add(years.getString(i));
                 }
 
                 runOnUiThread(() -> {
 
-                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                            this,
-                            android.R.layout.simple_spinner_item,
-                            yearList
-                    );
-
-                    adapter.setDropDownViewResource(
-                            android.R.layout.simple_spinner_dropdown_item
-                    );
+                    ArrayAdapter<String> adapter =
+                            createSpinnerAdapter(yearList);
 
                     spinnerAcademicYear.setAdapter(adapter);
                 });
@@ -493,13 +562,16 @@ public class CreateNewQrActivity extends AppCompatActivity {
         });
     }
 
-    // ---------------------------------------------------------
-    // SEMESTERS
-    // ---------------------------------------------------------
+
+    // =========================================================
+    // LOAD SEMESTERS
+    // =========================================================
 
     private void loadSemesters(String academicYear) {
 
-        if (academicYear == null || academicYear.isEmpty()) {
+        if (academicYear == null ||
+                academicYear.isEmpty()) {
+
             return;
         }
 
@@ -525,7 +597,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                 JSONArray semesters = new JSONArray(response);
 
-                ArrayList<String> semesterList = new ArrayList<>();
+                ArrayList<String> semesterList =
+                        new ArrayList<>();
 
                 for (int i = 0; i < semesters.length(); i++) {
 
@@ -536,15 +609,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                 runOnUiThread(() -> {
 
-                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                            this,
-                            android.R.layout.simple_spinner_item,
-                            semesterList
-                    );
-
-                    adapter.setDropDownViewResource(
-                            android.R.layout.simple_spinner_dropdown_item
-                    );
+                    ArrayAdapter<String> adapter =
+                            createSpinnerAdapter(semesterList);
 
                     spinnerSemester.setAdapter(adapter);
 
@@ -555,16 +621,20 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                 Log.e(TAG, "Semester API Error", e);
 
-                runOnUiThread(() -> loadingSemesters = false);
+                runOnUiThread(() -> {
+
+                    loadingSemesters = false;
+                });
 
                 showToast("Unable to load semesters");
             }
         });
     }
 
-    // ---------------------------------------------------------
-    // DEGREES
-    // ---------------------------------------------------------
+
+    // =========================================================
+    // LOAD DEGREES
+    // =========================================================
 
     private void loadDegrees() {
 
@@ -578,12 +648,16 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                 JSONArray degrees = new JSONArray(response);
 
-                ArrayList<DegreeItem> items = new ArrayList<>();
-                ArrayList<String> names = new ArrayList<>();
+                ArrayList<DegreeItem> items =
+                        new ArrayList<>();
+
+                ArrayList<String> names =
+                        new ArrayList<>();
 
                 for (int i = 0; i < degrees.length(); i++) {
 
-                    JSONObject object = degrees.getJSONObject(i);
+                    JSONObject object =
+                            degrees.getJSONObject(i);
 
                     String degreeCode =
                             object.optString("degreeCode", "");
@@ -594,7 +668,10 @@ public class CreateNewQrActivity extends AppCompatActivity {
                     if (!degreeCode.isEmpty()) {
 
                         items.add(
-                                new DegreeItem(degreeCode, degreeName)
+                                new DegreeItem(
+                                        degreeCode,
+                                        degreeName
+                                )
                         );
 
                         names.add(degreeName);
@@ -606,15 +683,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
                     degreeList.clear();
                     degreeList.addAll(items);
 
-                    ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                            this,
-                            android.R.layout.simple_spinner_item,
-                            names
-                    );
-
-                    adapter.setDropDownViewResource(
-                            android.R.layout.simple_spinner_dropdown_item
-                    );
+                    ArrayAdapter<String> adapter =
+                            createSpinnerAdapter(names);
 
                     spinnerDegree.setAdapter(adapter);
                 });
@@ -628,16 +698,18 @@ public class CreateNewQrActivity extends AppCompatActivity {
         });
     }
 
-    // ---------------------------------------------------------
-    // SUBJECTS
-    // ---------------------------------------------------------
+
+    // =========================================================
+    // LOAD SUBJECTS
+    // =========================================================
 
     private void loadSubjects() {
 
         if (spinnerAcademicYear.getSelectedItem() == null ||
                 spinnerSemester.getSelectedItem() == null ||
                 spinnerDegree.getSelectedItemPosition() < 0 ||
-                spinnerDegree.getSelectedItemPosition() >= degreeList.size()) {
+                spinnerDegree.getSelectedItemPosition() >=
+                        degreeList.size()) {
 
             return;
         }
@@ -683,12 +755,16 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                     JSONArray subjects = new JSONArray(response);
 
-                    ArrayList<SubjectItem> items = new ArrayList<>();
-                    ArrayList<String> names = new ArrayList<>();
+                    ArrayList<SubjectItem> items =
+                            new ArrayList<>();
+
+                    ArrayList<String> names =
+                            new ArrayList<>();
 
                     for (int i = 0; i < subjects.length(); i++) {
 
-                        JSONObject object = subjects.getJSONObject(i);
+                        JSONObject object =
+                                subjects.getJSONObject(i);
 
                         String subjectCode =
                                 object.optString("subjectCode", "");
@@ -714,15 +790,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
                         subjectList.clear();
                         subjectList.addAll(items);
 
-                        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                                this,
-                                android.R.layout.simple_spinner_item,
-                                names
-                        );
-
-                        adapter.setDropDownViewResource(
-                                android.R.layout.simple_spinner_dropdown_item
-                        );
+                        ArrayAdapter<String> adapter =
+                                createSpinnerAdapter(names);
 
                         spinnerSubject.setAdapter(adapter);
                     });
@@ -741,15 +810,71 @@ public class CreateNewQrActivity extends AppCompatActivity {
         }
     }
 
-    // ---------------------------------------------------------
-    // TIME PICKER
-    // ---------------------------------------------------------
 
-    private void showTimePicker(Button button, int type) {
+    // =========================================================
+    // CUSTOM SPINNER ADAPTER
+    // =========================================================
+
+    private ArrayAdapter<String> createSpinnerAdapter(
+            ArrayList<String> values
+    ) {
+
+        ArrayAdapter<String> adapter =
+                new ArrayAdapter<String>(
+                        this,
+                        R.layout.spinner_selected_item,
+                        values
+                ) {
+
+                    @Override
+                    public View getDropDownView(
+                            int position,
+                            View convertView,
+                            ViewGroup parent
+                    ) {
+
+                        View view = super.getDropDownView(
+                                position,
+                                convertView,
+                                parent
+                        );
+
+                        view.setBackgroundColor(
+                                android.graphics.Color.WHITE
+                        );
+
+                        if (view instanceof TextView) {
+
+                            ((TextView) view).setTextColor(
+                                    android.graphics.Color.BLACK
+                            );
+                        }
+
+                        return view;
+                    }
+                };
+
+        adapter.setDropDownViewResource(
+                R.layout.spinner_dropdown_item
+        );
+
+        return adapter;
+    }
+
+
+    // =========================================================
+    // TIME PICKER
+    // =========================================================
+
+    private void showTimePicker(
+            Button button,
+            int type
+    ) {
 
         Calendar calendar = Calendar.getInstance();
 
         int hour = calendar.get(Calendar.HOUR_OF_DAY);
+
         int minute = calendar.get(Calendar.MINUTE);
 
         TimePickerDialog dialog = new TimePickerDialog(
@@ -776,10 +901,15 @@ public class CreateNewQrActivity extends AppCompatActivity {
                     button.setText(displayTime);
 
                     if (type == 1) {
+
                         startTime = time24;
+
                     } else if (type == 2) {
+
                         endTime = time24;
+
                     } else {
+
                         qrExpiryTime = time24;
                     }
                 },
@@ -792,9 +922,10 @@ public class CreateNewQrActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    // ---------------------------------------------------------
+
+    // =========================================================
     // GENERATE QR SESSION
-    // ---------------------------------------------------------
+    // =========================================================
 
     private void generateQRCodeSession() {
 
@@ -805,6 +936,7 @@ public class CreateNewQrActivity extends AppCompatActivity {
                 spinnerSemester.getSelectedItem() == null) {
 
             showToast("Please select all required details");
+
             return;
         }
 
@@ -812,35 +944,56 @@ public class CreateNewQrActivity extends AppCompatActivity {
                 endTime == null ||
                 qrExpiryTime == null) {
 
-            showToast("Please select start, end and expiry times");
+            showToast(
+                    "Please select start, end and expiry times"
+            );
+
             return;
         }
 
-        if (spinnerBatch.getSelectedItemPosition() >= batchList.size() ||
-                spinnerDegree.getSelectedItemPosition() >= degreeList.size() ||
-                spinnerSubject.getSelectedItemPosition() >= subjectList.size()) {
+        if (spinnerBatch.getSelectedItemPosition() >=
+                batchList.size() ||
 
-            showToast("Please wait until details finish loading");
+                spinnerDegree.getSelectedItemPosition() >=
+                        degreeList.size() ||
+
+                spinnerSubject.getSelectedItemPosition() >=
+                        subjectList.size()) {
+
+            showToast(
+                    "Please wait until details finish loading"
+            );
+
             return;
         }
 
         BatchItem selectedBatch =
-                batchList.get(spinnerBatch.getSelectedItemPosition());
+                batchList.get(
+                        spinnerBatch.getSelectedItemPosition()
+                );
 
         DegreeItem selectedDegree =
-                degreeList.get(spinnerDegree.getSelectedItemPosition());
+                degreeList.get(
+                        spinnerDegree.getSelectedItemPosition()
+                );
 
         SubjectItem selectedSubject =
-                subjectList.get(spinnerSubject.getSelectedItemPosition());
+                subjectList.get(
+                        spinnerSubject.getSelectedItemPosition()
+                );
 
         try {
 
             LocalTime start = LocalTime.parse(startTime);
+
             LocalTime end = LocalTime.parse(endTime);
 
             if (!end.isAfter(start)) {
 
-                showToast("End time must be after start time");
+                showToast(
+                        "End time must be after start time"
+                );
+
                 return;
             }
 
@@ -850,11 +1003,14 @@ public class CreateNewQrActivity extends AppCompatActivity {
             );
 
             if (!expiry.isAfter(LocalDateTime.now())) {
+
                 expiry = expiry.plusDays(1);
             }
 
             String expiryDateTime = expiry.format(
-                    DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
+                    DateTimeFormatter.ofPattern(
+                            "yyyy-MM-dd'T'HH:mm:ss"
+                    )
             );
 
             JSONObject requestBody = new JSONObject();
@@ -897,9 +1053,10 @@ public class CreateNewQrActivity extends AppCompatActivity {
         }
     }
 
-    // ---------------------------------------------------------
+
+    // =========================================================
     // GET STUDENT LIST CODE
-    // ---------------------------------------------------------
+    // =========================================================
 
     private String getStudentListCode(
             String batchId,
@@ -938,9 +1095,10 @@ public class CreateNewQrActivity extends AppCompatActivity {
         return studentListCode;
     }
 
-    // ---------------------------------------------------------
+
+    // =========================================================
     // SEND CREATE QR REQUEST
-    // ---------------------------------------------------------
+    // =========================================================
 
     private void sendCreateQrRequest(
             JSONObject requestBody,
@@ -954,29 +1112,33 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
             try {
 
-                // STEP 1: Get Student List Code
-                String studentListCode = getStudentListCode(
-                        batchId,
-                        degreeCode
-                );
+                // GET STUDENT LIST CODE
+
+                String studentListCode =
+                        getStudentListCode(
+                                batchId,
+                                degreeCode
+                        );
 
                 Log.d(
                         TAG,
                         "Student List Code: " + studentListCode
                 );
 
-                // STEP 2: Add Student List Code to request
                 requestBody.put(
                         "studentListCode",
                         studentListCode
                 );
 
-                // STEP 3: Send QR creation request
+                // CREATE QR SESSION
+
                 URL url = new URL(
-                        BASE_URL + "/api/lecturers/me/qr-sessions"
+                        BASE_URL +
+                                "/api/lecturers/me/qr-sessions"
                 );
 
-                connection = (HttpURLConnection) url.openConnection();
+                connection =
+                        (HttpURLConnection) url.openConnection();
 
                 connection.setRequestMethod("POST");
 
@@ -1012,10 +1174,12 @@ public class CreateNewQrActivity extends AppCompatActivity {
                 outputStream.flush();
                 outputStream.close();
 
-                int responseCode = connection.getResponseCode();
+                int responseCode =
+                        connection.getResponseCode();
 
                 InputStream inputStream =
-                        responseCode >= 200 && responseCode < 300
+                        responseCode >= 200 &&
+                                responseCode < 300
                                 ? connection.getInputStream()
                                 : connection.getErrorStream();
 
@@ -1026,9 +1190,11 @@ public class CreateNewQrActivity extends AppCompatActivity {
                 if (responseCode == HttpURLConnection.HTTP_OK ||
                         responseCode == HttpURLConnection.HTTP_CREATED) {
 
-                    JSONObject json = new JSONObject(response);
+                    JSONObject json =
+                            new JSONObject(response);
 
-                    String qrToken = json.optString("qrToken", "");
+                    String qrToken =
+                            json.optString("qrToken", "");
 
                     if (qrToken.isEmpty()) {
 
@@ -1037,22 +1203,30 @@ public class CreateNewQrActivity extends AppCompatActivity {
                         );
                     }
 
-                    Log.d(TAG, "QR Session ID: " +
-                            json.optString("sessionId"));
+                    Log.d(
+                            TAG,
+                            "QR Session ID: " +
+                                    json.optString("sessionId")
+                    );
 
                     Log.d(TAG, "QR Token: " + qrToken);
 
-                    Bitmap qrBitmap = generateQrBitmap(qrToken);
+                    Bitmap qrBitmap =
+                            generateQrBitmap(qrToken);
 
                     runOnUiThread(() -> {
 
                         generatedQrBitmap = qrBitmap;
 
-                        ivQrCode.setImageBitmap(generatedQrBitmap);
+                        ivQrCode.setImageBitmap(
+                                generatedQrBitmap
+                        );
 
                         ivQrCode.setVisibility(View.VISIBLE);
 
-                        btnDownloadQR.setVisibility(View.VISIBLE);
+                        btnDownloadQR.setVisibility(
+                                View.VISIBLE
+                        );
 
                         btnGenerateQR.setEnabled(true);
 
@@ -1067,7 +1241,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                     Log.e(
                             TAG,
-                            "QR API Error: " + responseCode + " " + response
+                            "QR API Error: " +
+                                    responseCode + " " + response
                     );
 
                     runOnUiThread(() -> {
@@ -1076,8 +1251,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                         Toast.makeText(
                                 this,
-                                "QR creation failed: HTTP " + responseCode
-                                        + "\n" + response,
+                                "QR creation failed: HTTP " +
+                                        responseCode + "\n" + response,
                                 Toast.LENGTH_LONG
                         ).show();
                     });
@@ -1093,7 +1268,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                     Toast.makeText(
                             this,
-                            "QR creation failed: " + e.getMessage(),
+                            "QR creation failed: " +
+                                    e.getMessage(),
                             Toast.LENGTH_LONG
                     ).show();
                 });
@@ -1101,21 +1277,70 @@ public class CreateNewQrActivity extends AppCompatActivity {
             } finally {
 
                 if (connection != null) {
+
                     connection.disconnect();
                 }
             }
         });
     }
 
-    // ---------------------------------------------------------
-// DOWNLOAD QR CODE TO PHONE GALLERY
-// ---------------------------------------------------------
+
+    // =========================================================
+    // GENERATE QR BITMAP
+    // =========================================================
+
+    private Bitmap generateQrBitmap(
+            String qrToken
+    ) throws Exception {
+
+        BitMatrix bitMatrix =
+                new MultiFormatWriter().encode(
+                        qrToken,
+                        BarcodeFormat.QR_CODE,
+                        600,
+                        600
+                );
+
+        int width = bitMatrix.getWidth();
+
+        int height = bitMatrix.getHeight();
+
+        Bitmap bitmap = Bitmap.createBitmap(
+                width,
+                height,
+                Bitmap.Config.RGB_565
+        );
+
+        for (int x = 0; x < width; x++) {
+
+            for (int y = 0; y < height; y++) {
+
+                bitmap.setPixel(
+                        x,
+                        y,
+                        bitMatrix.get(x, y)
+                                ? android.graphics.Color.BLACK
+                                : android.graphics.Color.WHITE
+                );
+            }
+        }
+
+        return bitmap;
+    }
+
+
+    // =========================================================
+    // DOWNLOAD QR CODE TO GALLERY
+    // =========================================================
 
     private void downloadQRCode() {
 
         if (generatedQrBitmap == null) {
 
-            showToast("No QR code available to download");
+            showToast(
+                    "No QR code available to download"
+            );
+
             return;
         }
 
@@ -1127,18 +1352,22 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
             try {
 
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                if (Build.VERSION.SDK_INT <
+                        Build.VERSION_CODES.Q) {
 
                     throw new Exception(
                             "Gallery download requires Android 10 or newer"
                     );
                 }
 
-                ContentValues values = new ContentValues();
+                ContentValues values =
+                        new ContentValues();
 
                 values.put(
                         MediaStore.Images.Media.DISPLAY_NAME,
-                        "PresentMe_QR_" + System.currentTimeMillis() + ".png"
+                        "PresentMe_QR_" +
+                                System.currentTimeMillis() +
+                                ".png"
                 );
 
                 values.put(
@@ -1148,7 +1377,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                 values.put(
                         MediaStore.Images.Media.RELATIVE_PATH,
-                        Environment.DIRECTORY_PICTURES + "/PresentMe"
+                        Environment.DIRECTORY_PICTURES +
+                                "/PresentMe"
                 );
 
                 values.put(
@@ -1162,19 +1392,28 @@ public class CreateNewQrActivity extends AppCompatActivity {
                 );
 
                 if (imageUri == null) {
-                    throw new Exception("Unable to create image file");
+
+                    throw new Exception(
+                            "Unable to create image file"
+                    );
                 }
 
                 OutputStream outputStream =
-                        getContentResolver().openOutputStream(imageUri);
+                        getContentResolver().openOutputStream(
+                                imageUri
+                        );
 
                 if (outputStream == null) {
-                    throw new Exception("Unable to open image file");
+
+                    throw new Exception(
+                            "Unable to open image file"
+                    );
                 }
 
                 boolean compressed;
 
                 try {
+
                     compressed = generatedQrBitmap.compress(
                             Bitmap.CompressFormat.PNG,
                             100,
@@ -1182,14 +1421,19 @@ public class CreateNewQrActivity extends AppCompatActivity {
                     );
 
                 } finally {
+
                     outputStream.close();
                 }
 
                 if (!compressed) {
-                    throw new Exception("Unable to save QR image");
+
+                    throw new Exception(
+                            "Unable to save QR image"
+                    );
                 }
 
-                ContentValues completedValues = new ContentValues();
+                ContentValues completedValues =
+                        new ContentValues();
 
                 completedValues.put(
                         MediaStore.Images.Media.IS_PENDING,
@@ -1219,6 +1463,7 @@ public class CreateNewQrActivity extends AppCompatActivity {
                 Log.e(TAG, "QR Download Error", e);
 
                 if (imageUri != null) {
+
                     getContentResolver().delete(
                             imageUri,
                             null,
@@ -1232,7 +1477,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
                     Toast.makeText(
                             this,
-                            "Download failed: " + e.getMessage(),
+                            "Download failed: " +
+                                    e.getMessage(),
                             Toast.LENGTH_LONG
                     ).show();
                 });
@@ -1240,85 +1486,57 @@ public class CreateNewQrActivity extends AppCompatActivity {
         });
     }
 
-    // ---------------------------------------------------------
-    // QR IMAGE GENERATION
-    // ---------------------------------------------------------
 
-    private Bitmap generateQrBitmap(String qrToken) throws Exception {
-
-        BitMatrix bitMatrix = new MultiFormatWriter().encode(
-                qrToken,
-                BarcodeFormat.QR_CODE,
-                600,
-                600
-        );
-
-        int width = bitMatrix.getWidth();
-        int height = bitMatrix.getHeight();
-
-        Bitmap bitmap = Bitmap.createBitmap(
-                width,
-                height,
-                Bitmap.Config.RGB_565
-        );
-
-        for (int x = 0; x < width; x++) {
-
-            for (int y = 0; y < height; y++) {
-
-                bitmap.setPixel(
-                        x,
-                        y,
-                        bitMatrix.get(x, y)
-                                ? android.graphics.Color.BLACK
-                                : android.graphics.Color.WHITE
-                );
-            }
-        }
-
-        return bitmap;
-    }
-
-    // ---------------------------------------------------------
+    // =========================================================
     // DATA MODELS
-    // ---------------------------------------------------------
+    // =========================================================
 
     private static class BatchItem {
 
         String batchId;
 
         BatchItem(String batchId) {
+
             this.batchId = batchId;
         }
     }
+
 
     private static class DegreeItem {
 
         String degreeCode;
         String degreeName;
 
-        DegreeItem(String degreeCode, String degreeName) {
+        DegreeItem(
+                String degreeCode,
+                String degreeName
+        ) {
 
             this.degreeCode = degreeCode;
             this.degreeName = degreeName;
         }
     }
 
+
     private static class SubjectItem {
 
         String subjectCode;
         String subjectName;
 
-        SubjectItem(String subjectCode, String subjectName) {
+        SubjectItem(
+                String subjectCode,
+                String subjectName
+        ) {
 
             this.subjectCode = subjectCode;
             this.subjectName = subjectName;
         }
     }
 
-    // ---------------------------------------------------------
-    // UI HELPER
-    // ---------------------------------------------------------
+
+    // =========================================================
+    // TOAST HELPER
+    // =========================================================
 
     private void showToast(String message) {
 
@@ -1335,9 +1553,10 @@ public class CreateNewQrActivity extends AppCompatActivity {
         });
     }
 
-    // ---------------------------------------------------------
+
+    // =========================================================
     // DESTROY
-    // ---------------------------------------------------------
+    // =========================================================
 
     @Override
     protected void onDestroy() {
