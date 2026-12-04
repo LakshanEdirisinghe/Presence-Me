@@ -31,6 +31,7 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
     private Button btnStartTime, btnEndTime, btnQrExpiry;
 
+    private String authToken;
     private String startTime;
     private String endTime;
     private String qrExpiryTime;
@@ -57,6 +58,7 @@ public class CreateNewQrActivity extends AppCompatActivity {
 
         String userId = preferences.getString("userId", null);
         String role = preferences.getString("role", null);
+        authToken = preferences.getString("token", null);
 
         String firstName = preferences.getString("firstName", null);
         String lastName = preferences.getString("lastName", null);
@@ -110,6 +112,8 @@ public class CreateNewQrActivity extends AppCompatActivity {
         });
 
     }
+
+
     private void getLecturerCode(String userId) {
 
         HttpURLConnection connection = null;

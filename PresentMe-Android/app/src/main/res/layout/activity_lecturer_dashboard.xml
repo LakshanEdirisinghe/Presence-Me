@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
@@ -9,7 +8,6 @@
     android:background="#F5F7FB"
     android:padding="24dp">
 
-    <!-- App Name -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -18,38 +16,34 @@
         android:textStyle="bold"
         android:textColor="#172B4D" />
 
-    <!-- Welcome Message -->
     <TextView
         android:id="@+id/tvWelcome"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="40dp"
-        android:text="Welcome, Lecturer!"
+        android:text="Lecturer Dashboard!"
+        android:textColor="#172B4D"
         android:textSize="24sp"
-        android:textStyle="bold"
-        android:textColor="#172B4D" />
+        android:textStyle="bold" />
 
-    <!-- Lecturer ID -->
+    <TextView
+        android:id="@+id/tvLecturerName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Lecturer Name"
+        android:textSize="18sp"
+        android:textColor="#475467" />
+
     <TextView
         android:id="@+id/tvLecturerId"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:text="Lecturer ID: L001"
+        android:text="Lecturer ID"
         android:textSize="16sp"
         android:textColor="#667085" />
 
-    <!-- Dashboard Description -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:text="Lecturer Dashboard"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:textColor="#172B4D" />
-
-    <!-- Generate New QR Button -->
     <Button
         android:id="@+id/btnGenerateNewQR"
         android:layout_width="match_parent"
@@ -57,7 +51,6 @@
         android:layout_marginTop="24dp"
         android:text="Generate New QR" />
 
-    <!-- View QR History Button -->
     <Button
         android:id="@+id/btnViewQRHistory"
         android:layout_width="match_parent"
@@ -65,7 +58,6 @@
         android:layout_marginTop="16dp"
         android:text="View QR History" />
 
-    <!-- Logout Button -->
     <Button
         android:id="@+id/btnLogout"
         android:layout_width="match_parent"

@@ -173,6 +173,7 @@ public class MainActivity extends AppCompatActivity {
                     String userId = jsonResponse.optString("userId");
                     String firstName = jsonResponse.optString("firstName");
                     String lastName = jsonResponse.optString("lastName");
+                    String token = jsonResponse.optString("token", "");
 
                     // Save logged-in user details
                     getSharedPreferences("PresentMePrefs", MODE_PRIVATE)
@@ -181,7 +182,10 @@ public class MainActivity extends AppCompatActivity {
                             .putString("role", role)
                             .putString("firstName", firstName)
                             .putString("lastName", lastName)
+                            .putString("token", token)
                             .apply();
+
+                    Log.i("LOGIN_USER", "JWT Token received: " + !token.isEmpty());
 
                     Log.i("LOGIN_USER", "User ID: " + userId);
                     Log.i("LOGIN_USER", "Role: " + role);
