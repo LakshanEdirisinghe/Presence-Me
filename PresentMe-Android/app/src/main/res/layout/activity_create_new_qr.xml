@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:id="@+id/main"
     android:background="#F5F7FA"
     android:fillViewport="true">
 
@@ -29,7 +29,6 @@
             android:textSize="14sp"
             android:layout_marginBottom="24dp" />
 
-        <!-- Student Batch -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -43,7 +42,6 @@
             android:layout_height="52dp"
             android:layout_marginBottom="16dp" />
 
-        <!-- Academic Year -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -57,7 +55,6 @@
             android:layout_height="52dp"
             android:layout_marginBottom="16dp" />
 
-        <!-- Semester -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -71,7 +68,6 @@
             android:layout_height="52dp"
             android:layout_marginBottom="16dp" />
 
-        <!-- Degree -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -85,7 +81,6 @@
             android:layout_height="52dp"
             android:layout_marginBottom="16dp" />
 
-        <!-- Subject -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -99,7 +94,6 @@
             android:layout_height="52dp"
             android:layout_marginBottom="24dp" />
 
-        <!-- Lecture Start Time -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -114,7 +108,6 @@
             android:text="Select Start Time"
             android:layout_marginBottom="16dp" />
 
-        <!-- Lecture End Time -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -129,7 +122,6 @@
             android:text="Select End Time"
             android:layout_marginBottom="16dp" />
 
-        <!-- QR Expiration -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -144,7 +136,6 @@
             android:text="Select Expiration Time"
             android:layout_marginBottom="28dp" />
 
-        <!-- Generate QR -->
         <Button
             android:id="@+id/btnGenerateQR"
             android:layout_width="match_parent"
@@ -163,6 +154,20 @@
             android:layout_gravity="center"
             android:layout_marginTop="20dp"
             android:scaleType="fitCenter"
+            android:visibility="gone"
+            android:contentDescription="Generated attendance QR code" />
+
+        <Button
+            android:id="@+id/btnDownloadQR"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="24dp"
+            android:text="Download QR"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            android:backgroundTint="#16A34A"
+            android:textColor="#FFFFFF"
             android:visibility="gone" />
 
     </LinearLayout>

@@ -1,22 +1,27 @@
 package edu.lakshaned.presenceme_backend.controller;
 
 import edu.lakshaned.presenceme_backend.entity.Lecturer;
+import edu.lakshaned.presenceme_backend.entity.Batch;
+
 import edu.lakshaned.presenceme_backend.repository.LecturerRepository;
+import edu.lakshaned.presenceme_backend.repository.BatchRepository;
+import edu.lakshaned.presenceme_backend.repository.SubjectRepository;
+import edu.lakshaned.presenceme_backend.repository.DegreeRepository;
+import edu.lakshaned.presenceme_backend.repository.StudentRepository;
+
+import edu.lakshaned.presenceme_backend.dto.CreateQrRequest;
+import edu.lakshaned.presenceme_backend.dto.CreateQrResponse;
+
+import edu.lakshaned.presenceme_backend.service.AttendanceSessionService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import edu.lakshaned.presenceme_backend.dto.CreateQrRequest;
-import edu.lakshaned.presenceme_backend.dto.CreateQrResponse;
-import edu.lakshaned.presenceme_backend.service.AttendanceSessionService;
-import jakarta.validation.Valid;
 
 import java.util.List;
-import edu.lakshaned.presenceme_backend.repository.DegreeRepository;
-import edu.lakshaned.presenceme_backend.repository.SubjectRepository;
-
-import edu.lakshaned.presenceme_backend.entity.Batch;
-import edu.lakshaned.presenceme_backend.repository.BatchRepository;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/lecturers")
@@ -25,27 +30,30 @@ public class LecturerController {
     private final AttendanceSessionService attendanceSessionService;
     private final DegreeRepository degreeRepository;
     private final LecturerRepository lecturerRepository;
-
     private final SubjectRepository subjectRepository;
     private final BatchRepository batchRepository;
+    private final StudentRepository studentRepository;
 
     public LecturerController(
             LecturerRepository lecturerRepository,
             BatchRepository batchRepository,
             SubjectRepository subjectRepository,
             DegreeRepository degreeRepository,
+            StudentRepository studentRepository,
             AttendanceSessionService attendanceSessionService
     ) {
         this.lecturerRepository = lecturerRepository;
         this.batchRepository = batchRepository;
         this.subjectRepository = subjectRepository;
         this.degreeRepository = degreeRepository;
+        this.studentRepository = studentRepository;
         this.attendanceSessionService = attendanceSessionService;
     }
 
     @GetMapping("/me")
-    public ResponseEntity<?> getCurrentLecturer(Authentication authentication) {
-
+    public ResponseEntity<?> getCurrentLecturer(
+            Authentication authentication
+    ) {
         String userId = authentication.getName();
 
         return lecturerRepository.findById(userId)
@@ -59,6 +67,39 @@ public class LecturerController {
         List<Batch> batches = batchRepository.findAll();
 
         return ResponseEntity.ok(batches);
+    }
+
+    // NEW: Get Student List Code using Batch + Degree
+    @GetMapping("/me/student-list")
+    public ResponseEntity<?> getStudentListCode(
+            @RequestParam String batchId,
+            @RequestParam String degreeCode,
+            Authentication authentication
+    ) {
+
+        // Verify lecturer
+        String userId = authentication.getName();
+
+        lecturerRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Lecturer not found"));
+
+        List<String> codes =
+                studentRepository.findStudentListCodes(batchId, degreeCode);
+
+        if (codes.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        if (codes.size() > 1) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message",
+                            "Multiple student lists found for this Batch and Degree")
+            );
+        }
+
+        return ResponseEntity.ok(
+                Map.of("studentListCode", codes.get(0))
+        );
     }
 
     @GetMapping("/me/academic-years")
@@ -84,6 +125,7 @@ public class LecturerController {
             @RequestParam String academicYear,
             Authentication authentication
     ) {
+
         String userId = authentication.getName();
 
         Lecturer lecturer = lecturerRepository.findById(userId)
@@ -99,7 +141,9 @@ public class LecturerController {
     }
 
     @GetMapping("/me/degrees")
-    public ResponseEntity<?> getDegrees(Authentication authentication) {
+    public ResponseEntity<?> getDegrees(
+            Authentication authentication
+    ) {
 
         String userId = authentication.getName();
 
@@ -150,5 +194,4 @@ public class LecturerController {
 
         return ResponseEntity.ok(response);
     }
-
 }
