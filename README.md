@@ -32,11 +32,11 @@ Lecture එක ඉවරුනාම ,lecturer app එකෙන් BLE ක්‍
 * The Solution — Device Binding: When a student logs into the "Present" app for the first time, bind their user account to that specific smartphone's hardware identifier (Android ID).  
 * Implementation: Store this mapping in your backend database. If user $X$ tries to log in on device $B$ while already bound to device $A$, the app should reject the login or prompt for department admin approval to reset the device binding. This strictly enforces a 1-student-to-1-device policy.
 
-![](MyUtil/readImgs/Screenshot 2026-11-16 162421.png)
-![](MyUtil/readImgs/Screenshot 2026-11-16 162452.png)  
+![](MyUtil/readImgs/Screenshot2026-11-16162421.png)
+![](MyUtil/readImgs/Screenshot2026-11-16162452.png)  
 \> Android ID එක අසමාන උනත් log වෙන්න දෙන්න… notification එකකින් පෙන්වන්න අසමානයි කියලා… scan කරන එක reject කරන්න
 
-![][MyUtil/readImgs/Screenshot 2026-11-17 181548.png]
+![][MyUtil/readImgs/Screenshot2026-11-17181548.png]
 
 ## Generate & Manage QR
 
@@ -135,8 +135,8 @@ Connect වුනු wifi router එකෙන් , අපෙ device එකට �
 
 java/edu/lakshaned/presencemeapp/ApiConfig.java
 
-![](MyUtil/readImgs/Screenshot 2026-12-06 101549.png)
+![](MyUtil/readImgs/Screenshot2026-12-06101549.png)
 
 අනිවාර්‍යෙන් springbot backend එක run කරද්දී private network කියලා දාන්න.
 
-![](MyUtil/readImgs/Screenshot 2026-12-05 225308.png)
+![](MyUtil/readImgs/Screenshot2026-12-05225308.png)
