@@ -18,9 +18,9 @@ Lecture එක ඉවරුනාම ,lecturer app එකෙන් BLE ක්‍
 
 මොන ක්‍රමයට Qr එකක් ගන්න ගියත් , Create new QR කියන option එක යටතේ යන්න ඔනේ.. QR එකක් නිර්මාණය කරගනිද්දී lecturer method තුනෙන් එකක් තෝරාගත යුතුයි... මැදදී වෙනස් කරන්න බෑ...එහෙනම් අයේ අලුත් එකක් නිර්මානය කරගන්න ඔනේ.. ඒත් එකම lecturer එකට QR දෙකක් තියෙන්න බෑ... option තුනක් දීලා තියන්නෙ GPS ක්‍රමේ සහ Uni wifi ක්‍රම දෙකම fail වෙලා තිබ්බොත් කියලා තමා තවත් option එකක්විදිහට BLE එක දීලා තියන්නෙ ..
 
-![][MyUtil\readImgs\Screenshot 2026-11-16 170130.png]
+![][MyUtil/readImgs/Screenshot%2026-11-16%170130.png]
 
-![][MyUtil\readImgs\Screenshot 2026-12-06 101207.png]
+![][MyUtil/readImgs/Screenshot%2026-12-06%101207.png]
 
 2\) Time-Expiring & Dynamic QR Codes
 
