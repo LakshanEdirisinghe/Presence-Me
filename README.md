@@ -1,4 +1,8 @@
-# Present Me Requirement. 
+# Project එකෙ වැඩ අයෙ පටන් ගන්න කලින් කියවන්න.
+
+
+
+# Present Me Requirement
 
 මෙ system එක සරලව හසුරවන්න පුලුවම් එකක් වෙන්න ඔනෙ.... lap එකයි phone එකයි දෙකම එකවර බෑ හසුරවන්න..... මම එක නිසා තීරනය කරා web portal එක cancel කරලා Presence Me App එකෙම  Lecture ට lecturer log එකකුයි, student ට student login එකකුයි හදන්න... Admin ට විතරක් , Admin web portal එකක් හදන්න....
 
