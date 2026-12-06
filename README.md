@@ -59,6 +59,8 @@ QR generate කළාට පස්සේ Lecturerට:
 DB Server :  [Enzonic Databases](https://databases.enzonic.com/dashboard)  
 lakshanayomal@gmail.com 
 
+**This system ER : https://canva.link/8i2svauox5fxokt**
+
 ## දැනට db එකේ තියන example data ගන්න දුන්නු prompt එක 👇👇👇
 
 Give example data for testing 
