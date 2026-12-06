@@ -140,3 +140,6 @@ java/edu/lakshaned/presencemeapp/ApiConfig.java
 අනිවාර්‍යෙන් springbot backend එක run කරද්දී private network කියලා දාන්න.
 
 ![](MyUtil/readImgs/Screenshot2026-12-05225308.png)
+
+
+# සියලුම branches main එකට merge කරලා තියන්නෙ.... ඒකියන්නෙ main එක දැන් මුලු ඔක්කොම features වලින් updated
