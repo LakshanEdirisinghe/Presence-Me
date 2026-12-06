@@ -30,8 +30,8 @@ public class MainActivity extends AppCompatActivity {
     private final ExecutorService executorService =
             Executors.newSingleThreadExecutor();
 
-    private static final String BASE_URL =
-            "http://192.168.1.2:8080";
+    private static final String BASE_URL =ApiConfig.BASE_URL;// "http://172.27.88.109:8080";
+//            "http://192.168.1.3:8080";
 
 
     private TextInputEditText etEmail, etPassword;
@@ -170,13 +170,29 @@ public class MainActivity extends AppCompatActivity {
                 if (success) {
 
                     String role = jsonResponse.optString("role");
-                    Log.i("Role_Name :",role);
+                    String userId = jsonResponse.optString("userId");
+                    String firstName = jsonResponse.optString("firstName");
+                    String lastName = jsonResponse.optString("lastName");
+                    String token = jsonResponse.optString("token", "");
+
+                    // Save logged-in user details
+                    getSharedPreferences("PresentMePrefs", MODE_PRIVATE)
+                            .edit()
+                            .putString("userId", userId)
+                            .putString("role", role)
+                            .putString("firstName", firstName)
+                            .putString("lastName", lastName)
+                            .putString("token", token)
+                            .apply();
+
+                    Log.i("LOGIN_USER", "JWT Token received: " + !token.isEmpty());
+
+                    Log.i("LOGIN_USER", "User ID: " + userId);
+                    Log.i("LOGIN_USER", "Role: " + role);
 
                     tvError.setText(
                             "Login successful! Role: " + role
                     );
-
-//                    DashboardLoder.screenLoder(role, this);
 
                     new Handler(Looper.getMainLooper()).postDelayed(() -> {
 
