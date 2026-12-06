@@ -18,9 +18,9 @@ Lecture එක ඉවරුනාම ,lecturer app එකෙන් BLE ක්‍
 
 මොන ක්‍රමයට Qr එකක් ගන්න ගියත් , Create new QR කියන option එක යටතේ යන්න ඔනේ.. QR එකක් නිර්මාණය කරගනිද්දී lecturer method තුනෙන් එකක් තෝරාගත යුතුයි... මැදදී වෙනස් කරන්න බෑ...එහෙනම් අයේ අලුත් එකක් නිර්මානය කරගන්න ඔනේ.. ඒත් එකම lecturer එකට QR දෙකක් තියෙන්න බෑ... option තුනක් දීලා තියන්නෙ GPS ක්‍රමේ සහ Uni wifi ක්‍රම දෙකම fail වෙලා තිබ්බොත් කියලා තමා තවත් option එකක්විදිහට BLE එක දීලා තියන්නෙ ..
 
-![abcs](MyUtil/readImgs/Screenshot2026-11-16170130.png)
+![](MyUtil/readImgs/Screenshot2026-11-16170130.png)
 
-![ZXC](MyUtil/readImgs/Screenshot2026-12-06101207.png)
+![](MyUtil/readImgs/Screenshot2026-12-06101207.png)
 
 2\) Time-Expiring & Dynamic QR Codes
 
@@ -32,11 +32,11 @@ Lecture එක ඉවරුනාම ,lecturer app එකෙන් BLE ක්‍
 * The Solution — Device Binding: When a student logs into the "Present" app for the first time, bind their user account to that specific smartphone's hardware identifier (Android ID).  
 * Implementation: Store this mapping in your backend database. If user $X$ tries to log in on device $B$ while already bound to device $A$, the app should reject the login or prompt for department admin approval to reset the device binding. This strictly enforces a 1-student-to-1-device policy.
 
-![][MyUtil\readImgs\Screenshot 2026-11-16 162421.png]  
-![][MyUtil\readImgs\Screenshot 2026-11-16 162452.png]  
+![](MyUtil/readImgs/Screenshot 2026-11-16 162421.png)
+![](MyUtil/readImgs/Screenshot 2026-11-16 162452.png)  
 \> Android ID එක අසමාන උනත් log වෙන්න දෙන්න… notification එකකින් පෙන්වන්න අසමානයි කියලා… scan කරන එක reject කරන්න
 
-![][MyUtil\readImgs\Screenshot 2026-11-17 181548.png]
+![][MyUtil/readImgs/Screenshot 2026-11-17 181548.png]
 
 ## Generate & Manage QR
 
@@ -135,8 +135,8 @@ Connect වුනු wifi router එකෙන් , අපෙ device එකට �
 
 java/edu/lakshaned/presencemeapp/ApiConfig.java
 
-![][MyUtil\readImgs\Screenshot 2026-12-06 101549.png]
+![](MyUtil/readImgs/Screenshot 2026-12-06 101549.png)
 
 අනිවාර්‍යෙන් springbot backend එක run කරද්දී private network කියලා දාන්න.
 
-![][MyUtil\readImgs\Screenshot 2026-12-05 225308.png]
+![](MyUtil/readImgs/Screenshot 2026-12-05 225308.png)
